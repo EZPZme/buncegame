@@ -482,7 +482,7 @@
       <div class="rules-section">
         <ul>
           <li><strong>Goal:</strong> score the most points after 6 rounds.</li>
-          <li><strong>Setup:</strong> 2–4 players, each with their own colour deck of 27 cards (A–Z plus a ✳ wild). Player 1 goes first and can be the AI.</li>
+          <li><strong>Setup:</strong> 2–4 players, each with their own colour deck of 27 cards (A–Z plus a ✳ wild). Player 1 goes first. Player 2 can be the AI.</li>
           <li><strong>Rounds:</strong> each round you draw a fresh hand of 7, then 6, 5, 4, 3 and 2 cards. Unplayed cards are discarded.</li>
           <li><strong>First turn:</strong> spell any word of 3+ letters. It goes on the table.</li>
           <li><strong>Every turn after,</strong> connect to the table word:
@@ -520,7 +520,7 @@
         <ul>
           <li>108 cards: 4 coloured decks of 27 (A to Z plus one ✳ wild). Every card has a point value.</li>
           <li>Add 2–4 players on the start screen. Player 1 plays the Gold deck, Player 2 Red, Player 3 Purple and Player 4 Teal. Each deck is shuffled for you.</li>
-          <li>You can make Player 1 an <strong>AI opponent</strong> (Easy, Medium, Hard or Expert).</li>
+          <li>You can make Player 2 an <strong>AI opponent</strong> (Easy, Medium, Hard or Expert).</li>
           <li>Player 1 goes first. The game keeps score for you.</li>
           <li><strong>Optional timer:</strong> per turn (30 sec to 3 min; if it runs out, it counts as Can't play) or per game (5 to 15 min each; if your clock runs out, you lose the game). The clock pauses during challenges. After a successful challenge, the per-turn clock gives the player at least 1:00 to try again.</li>
           <li>Use <strong>Merriam-Webster</strong> to settle challenges (there's a look-up button), or agree on another dictionary before you start.</li>
@@ -620,14 +620,14 @@
   <div id="setup-screen" class="screen active">
     <div class="box-logo" role="img" aria-label="Bunce! One alphabet. Six words."></div>
     <div class="player-setup" id="player-setup">
-      <div class="player-row"><div class="color-dot" style="background:#FFB237;color:#1a1a1a">●</div><input type="text" placeholder="Player 1 name" value="Player 1"/><button type="button" class="ai-btn" id="ai-btn" aria-pressed="false" onclick="toggleAI()">🤖 AI</button><button class="remove-btn" onclick="removePlayer(0)">✕</button></div>
+      <div class="player-row"><div class="color-dot" style="background:#FFB237;color:#1a1a1a">●</div><input type="text" placeholder="Player 1 name" value="Player 1"/></div>
+      <div class="player-row"><div class="color-dot" style="background:#FB3F26;color:#1a1a1a">▲</div><input type="text" placeholder="Player 2 name" value="Player 2"/><button type="button" class="ai-btn" id="ai-btn" aria-pressed="false" onclick="toggleAI()">🤖 AI</button></div>
       <div id="ai-level-row" style="display:none;"><label for="ai-level-select">AI difficulty</label><select id="ai-level-select" style="display:block;width:100%;padding:12px;border-radius:8px;background:#163d27;color:white;border:2px solid rgba(255,255,255,.4);font-size:16px;" onchange="aiPlayerLevel=parseInt(this.value)">
           <option value="1">Easy — 5,000 common words</option>
           <option value="2">Medium — 12,500 words</option>
           <option value="3">Hard — 20,000 words</option>
           <option value="4">Expert — 40,000 words</option>
         </select></div>
-      <div class="player-row"><div class="color-dot" style="background:#FB3F26;color:#1a1a1a">▲</div><input type="text" placeholder="Player 2 name" value="Player 2"/><button class="remove-btn" onclick="removePlayer(1)">✕</button></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
       <button class="btn btn-gray btn-sm" onclick="addPlayer()" id="add-player-btn">+ Add player</button>
@@ -873,7 +873,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function makeDeck(cc){const d=[];for(const l of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")d.push({letter:l,value:LETTER_VALUES[l],colorClass:cc,isWild:false,id:Math.random().toString(36).slice(2)});d.push({letter:"*",value:6,colorClass:cc,isWild:true,id:Math.random().toString(36).slice(2)});return shuffle(d);}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show"),2600);}
 function addPlayer(){const s=document.getElementById("player-setup");const n=s.querySelectorAll(".player-row").length;if(n>=4)return;const r=document.createElement("div");r.className="player-row";r.innerHTML=`<div class="color-dot" style="background:${COLOR_HEX[n]};color:${PLAYER_INK[n]}">${PLAYER_SHAPE[n]}</div><input type="text" placeholder="Player ${n+1} name" value="Player ${n+1}"/><button class="remove-btn" onclick="removePlayer(${n})">✕</button>`;s.appendChild(r);if(n+1>=4)document.getElementById("add-player-btn").disabled=true;}
-function removePlayer(idx){const s=document.getElementById("player-setup"),rows=s.querySelectorAll(".player-row");if(rows.length<=2)return;const aiBtn=document.getElementById("ai-btn");rows[idx].remove();if(idx===0){const first=s.querySelector(".player-row");first.insertBefore(aiBtn,first.querySelector(".remove-btn"));first.after(document.getElementById("ai-level-row"));document.getElementById("ai-checkbox").checked=false;syncAI();}document.getElementById("add-player-btn").disabled=false;s.querySelectorAll(".player-row").forEach((r,i)=>{const d=r.querySelector(".color-dot");d.style.background=COLOR_HEX[i];d.style.color=PLAYER_INK[i];d.textContent=PLAYER_SHAPE[i];const inp=r.querySelector("input");if(/^Player \d$/.test(inp.value))inp.value=`Player ${i+1}`;inp.placeholder=`Player ${i+1} name`;r.querySelector(".remove-btn").setAttribute("onclick",`removePlayer(${i})`);});}
+function removePlayer(idx){const s=document.getElementById("player-setup"),rows=s.querySelectorAll(".player-row");if(rows.length<=2||idx<2)return;rows[idx].remove();document.getElementById("add-player-btn").disabled=false;s.querySelectorAll(".player-row").forEach((r,i)=>{const d=r.querySelector(".color-dot");d.style.background=COLOR_HEX[i];d.style.color=PLAYER_INK[i];d.textContent=PLAYER_SHAPE[i];const inp=r.querySelector("input");if(/^Player \d$/.test(inp.value))inp.value=`Player ${i+1}`;inp.placeholder=`Player ${i+1} name`;const x=r.querySelector(".remove-btn");if(x)x.setAttribute("onclick",`removePlayer(${i})`);});}
 function isCurrentPlayerAI(){return aiPlayerIndices.has(currentPlayerIdx);}
 function setAILevel(n){
   aiPlayerLevel=n;
@@ -882,7 +882,7 @@ function setAILevel(n){
   if(sel)sel.value=n;
 }
 
-function startGame(){const rows=document.getElementById("player-setup").querySelectorAll(".player-row");const aiOn=document.getElementById("ai-checkbox").checked;players=[];aiPlayerIndices=new Set();rows.forEach((r,i)=>{const name=r.querySelector("input").value.trim()||`Player ${i+1}`;players.push({name,colorClass:COLORS[i],colorHex:COLOR_HEX[i],shape:PLAYER_SHAPE[i],ink:PLAYER_INK[i],deck:makeDeck(COLORS[i]),deckIdx:0});});if(aiOn){aiPlayerIndices.add(0);const sel=document.getElementById('ai-level-select');aiPlayerLevel=sel?parseInt(sel.value):1;}else{aiPlayerLevel=1;}scores=players.map(()=>0);initTimers();roundsPlayed=players.map(()=>0);currentRound=0;currentPlayerIdx=0;boardWord=[];boardCards=[];wildAssignment={};playType="first";showScreen("game-screen");document.getElementById("turn-log").innerHTML='<p id="first-log"></p>';document.getElementById("first-log").textContent=`Game started — ${players[0].name} goes first! 🎲`;updateUI();drawHand(true);}
+function startGame(){const rows=document.getElementById("player-setup").querySelectorAll(".player-row");const aiOn=document.getElementById("ai-checkbox").checked;players=[];aiPlayerIndices=new Set();rows.forEach((r,i)=>{const name=r.querySelector("input").value.trim()||`Player ${i+1}`;players.push({name,colorClass:COLORS[i],colorHex:COLOR_HEX[i],shape:PLAYER_SHAPE[i],ink:PLAYER_INK[i],deck:makeDeck(COLORS[i]),deckIdx:0});});if(aiOn){aiPlayerIndices.add(1);const sel=document.getElementById('ai-level-select');aiPlayerLevel=sel?parseInt(sel.value):1;}else{aiPlayerLevel=1;}scores=players.map(()=>0);initTimers();roundsPlayed=players.map(()=>0);currentRound=0;currentPlayerIdx=0;boardWord=[];boardCards=[];wildAssignment={};playType="first";showScreen("game-screen");document.getElementById("turn-log").innerHTML='<p id="first-log"></p>';document.getElementById("first-log").textContent=`Game started — ${players[0].name} goes first! 🎲`;updateUI();drawHand(true);}
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");}
 function renderRoundPills(){document.getElementById("round-pills").innerHTML=ROUND_SIZES.map((sz,i)=>{const cls=i===currentRound?"active":i<currentRound?"done":"";return `<div class="round-pill ${cls}">${sz}</div>`;}).join("");}
 function updateUI(){renderRoundPills();const p=players[currentPlayerIdx];const b=document.getElementById("current-player-badge");const isAI=isCurrentPlayerAI();b.textContent=isAI?`${p.shape} ${p.name} 🤖`:`${p.shape} ${p.name}'s turn`;b.style.background=p.colorHex;b.style.color=p.ink;b.style.textShadow='none';
@@ -1091,7 +1091,7 @@ function renderWrapPreview(){const wrapWord=document.getElementById("wrap-input"
 function setWrapPivot(idx){if(!wrapAddedIndices.includes(idx))return;wrapPivotIdx=(wrapPivotIdx===idx)?null:idx;renderWrapPreview();}
 function matchHandToWord(letters){const avail=currentHand.map((c,i)=>({...c,hIdx:i}));const used=[];for(const ch of letters){let i=avail.findIndex(c=>!c.isWild&&c.letter===ch);if(i===-1)i=avail.findIndex(c=>c.isWild);if(i===-1)return null;used.push(avail[i]);avail.splice(i,1);}return{used,unused:avail};}
 
-function finalizeTurn(bumpIdx){timerFired=true;boardWord=pendingNewBoard;boardCards=pendingNewBoardCards;document.getElementById("challenge-banner").classList.remove("visible");challengeMode=false;cantPlayArmed=false;clearTimeout(cantPlayTimer);document.getElementById("cant-play-btn").textContent="🚫 Can't play";crosswordPivotIdx=null;wrapPivotIdx=null;wrapAddedIndices=[];wordBefore=[];wordAfter=[];wordTray=[];crossSeq=[];extendCard=null;pendingExtraWord="";renderScores(bumpIdx);roundsPlayed[currentPlayerIdx]++;currentPlayerIdx=(currentPlayerIdx+1)%players.length;if(roundsPlayed.every(r=>r>currentRound)){currentRound++;if(currentRound>=6){setTimeout(endGame,600);return;}log(`─── Round ${currentRound+1} · ${ROUND_SIZES[currentRound]} cards each · word stays ───`);}setTimeout(()=>{updateUI();drawHand(true);setPlayType(boardWord.length?"crossword":"first");},350);}
+function finalizeTurn(bumpIdx){timerFired=true;boardWord=pendingNewBoard;boardCards=pendingNewBoardCards;document.getElementById("challenge-banner").classList.remove("visible");challengeMode=false;cantPlayArmed=false;clearTimeout(cantPlayTimer);document.getElementById("cant-play-btn").textContent="🚫 Can't play";crosswordPivotIdx=null;wrapPivotIdx=null;wrapAddedIndices=[];wordBefore=[];wordAfter=[];wordTray=[];crossSeq=[];extendCard=null;pendingExtraWord="";renderScores(bumpIdx);roundsPlayed[currentPlayerIdx]++;currentPlayerIdx=(currentPlayerIdx+1)%players.length;if(roundsPlayed.every(r=>r>currentRound)){currentRound++;if(currentRound>=6){setTimeout(endGame,600);return;}log(`─── Round ${currentRound+1} · ${ROUND_SIZES[currentRound]} cards each · word stays ───`);}setTimeout(()=>{playType=boardWord.length?"crossword":"first";updateUI();drawHand(true);setPlayType(boardWord.length?"crossword":"first");},350);}
 function cancelPlay(){document.getElementById("challenge-banner").classList.remove("visible");challengeMode=false;pendingScore=0;pendingNewBoard=[];pendingNewBoardCards=[];pendingExtraWord="";if(isCurrentPlayerAI()){for(const c of aiHandCardsInPlay){if(c.isWild)delete wildAssignment[c.id];currentHand.push(c);}aiHandCardsInPlay=[];}recallWord();renderHand();renderWordTray();renderBoard();if(isCurrentPlayerAI())setTimeout(doAITurn,1000);}
 function endGame(){showScreen("results-screen");const ranked=players.map((p,i)=>({...p,score:scores[i],isAI:aiPlayerIndices.has(i)})).sort((a,b)=>((a.outOfTime?1:0)-(b.outOfTime?1:0))||(b.score-a.score));document.getElementById("podium").innerHTML=ranked.map((p,i)=>`<div class="result-row ${i===0?"winner":""}"><span style="font-size:21px;margin-right:12px;">${["🥇","🥈","🥉","4️⃣"][i]}</span><span style="flex:1;font-weight:600;text-align:left;">${ptoken(p)}${p.name}${p.isAI?" 🤖":""}${p.outOfTime?` <span class="out-of-time">⏱ out of time</span>`:""}</span><span class="result-score">${fmtNum(p.score)}</span></div>`).join("");}
 function lookupChallengedWord(){
@@ -1438,11 +1438,11 @@ const _renderWordTrayS=renderWordTray;renderWordTray=function(){_renderWordTrayS
 new MutationObserver(markScoreSign).observe(document.getElementById("word-tray-score"),{childList:true,characterData:true,subtree:true});
 </script>
 <script>
-// Player 1's AI on/off button
+// Player 2's AI on/off button
 function syncAI(){
   const on=document.getElementById("ai-checkbox").checked,b=document.getElementById("ai-btn");
   b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"🤖 AI ✓":"🤖 AI";
-  b.setAttribute("aria-label",on?"AI opponent on":"Make Player 1 an AI opponent");
+  b.setAttribute("aria-label",on?"AI opponent on":"Make Player 2 an AI opponent");
   document.getElementById("ai-level-row").style.display=on?"block":"none";
 }
 function toggleAI(){const c=document.getElementById("ai-checkbox");c.checked=!c.checked;syncAI();}
