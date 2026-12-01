@@ -388,7 +388,7 @@
   @media (max-width: 360px){ .board-word,.word-slots,.hand-cards{min-height:42px;} }
 
   /* ── TIMER ── */
-  .timer-setup{max-width:360px;margin:10px auto 0;background:rgba(0,0,0,.25);border-radius:10px;padding:12px;text-align:left;}
+  .timer-setup{max-width:380px;margin:10px auto 22px;background:rgba(0,0,0,.25);border-radius:10px;padding:12px;text-align:left;}
   .timer-setup label{display:block;color:#F5C76B;font-size:14px;font-weight:600;margin-bottom:6px;}
   .timer-setup select{display:block;width:100%;padding:12px;border-radius:8px;background:#163d27;color:#fff;border:2px solid rgba(255,255,255,.4);font-size:16px;}
   .timer-note{font-size:12px;color:rgba(255,255,255,.6);margin-top:6px;min-height:0;}
@@ -429,6 +429,17 @@
   .tkey,.tlabel{color:rgba(255,255,255,.7)!important;}
 
   @media (max-width: 480px){ #quick-rules-modal .rules-inner{margin:8px auto;padding:18px 18px 16px;} #quick-rules-modal .rules-sub{margin-bottom:12px;} }
+
+  .player-row input{min-width:0;}
+  .ai-btn{flex-shrink:0;min-height:34px;padding:5px 10px;border-radius:7px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.15);color:#fff;font:700 13px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;cursor:pointer;white-space:nowrap;}
+  .ai-btn.on{background:#F7D08A;border-color:#9c5e0c;color:#2a1800;}
+  #ai-level-row{background:rgba(0,0,0,.25);border-radius:10px;padding:12px;text-align:left;}
+  #ai-level-row label{display:block;color:#F5C76B;font-size:14px;font-weight:600;margin-bottom:6px;}
+
+  #main-actions{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;}
+  #main-actions .btn{min-width:0!important;padding-left:8px;padding-right:8px;}
+  #main-actions #play-btn{grid-column:1/-1;width:100%;background:#4CD97B;border-color:#8FEFB0;color:#0b2415;font-size:18px;font-weight:800;padding-top:14px;padding-bottom:14px;}
+  #main-actions #play-btn:hover{background:#63E58F;}
 </style>
 </head>
 <body>
@@ -599,24 +610,19 @@
   <div id="setup-screen" class="screen active">
     <div class="box-logo" role="img" aria-label="Bunce! One alphabet. Six words."></div>
     <div class="player-setup" id="player-setup">
-      <div class="player-row"><div class="color-dot" style="background:#FFB237;color:#1a1a1a">●</div><input type="text" placeholder="Player 1 name" value="Player 1"/><button class="remove-btn" onclick="removePlayer(0)">✕</button></div>
-      <div class="player-row"><div class="color-dot" style="background:#FB3F26;color:#1a1a1a">▲</div><input type="text" placeholder="Player 2 name" value="Player 2"/><button class="remove-btn" onclick="removePlayer(1)">✕</button></div>
-    </div>
-    <div style="max-width:380px;margin:0 auto 14px;text-align:left;">
-      <label style="display:flex;align-items:center;gap:10px;background:rgba(245,166,35,.15);border:1px solid rgba(245,166,35,.35);border-radius:8px;padding:12px;cursor:pointer;">
-        <input type="checkbox" id="ai-checkbox" style="width:22px;height:22px;accent-color:#F5A623;flex-shrink:0;" onchange="document.getElementById('ai-level-row').style.display=this.checked?'block':'none'"/>
-        <span style="color:#F5C76B;font-size:14px;font-weight:600;">Player 1 is an AI opponent</span>
-      </label>
-      <div id="ai-level-row" style="display:none;margin-top:8px;background:rgba(0,0,0,.25);border-radius:8px;padding:12px;">
-        <label for="ai-level-select" style="display:block;color:rgba(255,255,255,.7);font-size:13px;margin-bottom:6px;">AI difficulty:</label>
-        <select id="ai-level-select" style="display:block;width:100%;padding:12px;border-radius:8px;background:#163d27;color:white;border:2px solid rgba(255,255,255,.4);font-size:16px;" onchange="aiPlayerLevel=parseInt(this.value)">
+      <div class="player-row"><div class="color-dot" style="background:#FFB237;color:#1a1a1a">●</div><input type="text" placeholder="Player 1 name" value="Player 1"/><button type="button" class="ai-btn" id="ai-btn" aria-pressed="false" onclick="toggleAI()">🤖 AI</button><button class="remove-btn" onclick="removePlayer(0)">✕</button></div>
+      <div id="ai-level-row" style="display:none;"><label for="ai-level-select">AI difficulty</label><select id="ai-level-select" style="display:block;width:100%;padding:12px;border-radius:8px;background:#163d27;color:white;border:2px solid rgba(255,255,255,.4);font-size:16px;" onchange="aiPlayerLevel=parseInt(this.value)">
           <option value="1">Easy — 5,000 common words</option>
           <option value="2">Medium — 12,500 words</option>
           <option value="3">Hard — 20,000 words</option>
           <option value="4">Expert — 40,000 words</option>
-        </select>
-      </div>
+        </select></div>
+      <div class="player-row"><div class="color-dot" style="background:#FB3F26;color:#1a1a1a">▲</div><input type="text" placeholder="Player 2 name" value="Player 2"/><button class="remove-btn" onclick="removePlayer(1)">✕</button></div>
     </div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
+      <button class="btn btn-gray btn-sm" onclick="addPlayer()" id="add-player-btn">+ Add player</button>
+    </div>
+    <input type="checkbox" id="ai-checkbox" autocomplete="off" tabindex="-1" aria-hidden="true" style="display:none;"/>
     <div class="timer-setup">
       <label for="timer-select">⏱ Timer</label>
       <select id="timer-select">
@@ -634,9 +640,6 @@
         </optgroup>
       </select>
       <div class="timer-note" id="timer-note"></div>
-    </div>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;">
-      <button class="btn btn-gray btn-sm" onclick="addPlayer()" id="add-player-btn">+ Add player</button>
     </div>
     <button class="btn btn-primary btn-lg" onclick="startGame()" style="min-width:170px;">Start game</button>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap;">
@@ -860,7 +863,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function makeDeck(cc){const d=[];for(const l of "ABCDEFGHIJKLMNOPQRSTUVWXYZ")d.push({letter:l,value:LETTER_VALUES[l],colorClass:cc,isWild:false,id:Math.random().toString(36).slice(2)});d.push({letter:"*",value:6,colorClass:cc,isWild:true,id:Math.random().toString(36).slice(2)});return shuffle(d);}
 function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._timer);t._timer=setTimeout(()=>t.classList.remove("show"),2600);}
 function addPlayer(){const s=document.getElementById("player-setup");const n=s.querySelectorAll(".player-row").length;if(n>=4)return;const r=document.createElement("div");r.className="player-row";r.innerHTML=`<div class="color-dot" style="background:${COLOR_HEX[n]};color:${PLAYER_INK[n]}">${PLAYER_SHAPE[n]}</div><input type="text" placeholder="Player ${n+1} name" value="Player ${n+1}"/><button class="remove-btn" onclick="removePlayer(${n})">✕</button>`;s.appendChild(r);if(n+1>=4)document.getElementById("add-player-btn").disabled=true;}
-function removePlayer(idx){const s=document.getElementById("player-setup"),rows=s.querySelectorAll(".player-row");if(rows.length<=2)return;rows[idx].remove();document.getElementById("add-player-btn").disabled=false;s.querySelectorAll(".player-row").forEach((r,i)=>{const d=r.querySelector(".color-dot");d.style.background=COLOR_HEX[i];d.style.color=PLAYER_INK[i];d.textContent=PLAYER_SHAPE[i];const inp=r.querySelector("input");if(/^Player \d$/.test(inp.value))inp.value=`Player ${i+1}`;inp.placeholder=`Player ${i+1} name`;r.querySelector(".remove-btn").setAttribute("onclick",`removePlayer(${i})`);});}
+function removePlayer(idx){const s=document.getElementById("player-setup"),rows=s.querySelectorAll(".player-row");if(rows.length<=2)return;const aiBtn=document.getElementById("ai-btn");rows[idx].remove();if(idx===0){const first=s.querySelector(".player-row");first.insertBefore(aiBtn,first.querySelector(".remove-btn"));first.after(document.getElementById("ai-level-row"));document.getElementById("ai-checkbox").checked=false;syncAI();}document.getElementById("add-player-btn").disabled=false;s.querySelectorAll(".player-row").forEach((r,i)=>{const d=r.querySelector(".color-dot");d.style.background=COLOR_HEX[i];d.style.color=PLAYER_INK[i];d.textContent=PLAYER_SHAPE[i];const inp=r.querySelector("input");if(/^Player \d$/.test(inp.value))inp.value=`Player ${i+1}`;inp.placeholder=`Player ${i+1} name`;r.querySelector(".remove-btn").setAttribute("onclick",`removePlayer(${i})`);});}
 function isCurrentPlayerAI(){return aiPlayerIndices.has(currentPlayerIdx);}
 function setAILevel(n){
   aiPlayerLevel=n;
@@ -917,7 +920,7 @@ function drop(e,t){e.preventDefault();if(dragSrcIdx===null||dragSrcIdx===t)retur
 document.addEventListener("touchstart",e=>{if(isCurrentPlayerAI())return;const card=e.target.closest("#hand-cards .card");if(!card||challengeMode)return;touchDragIdx=parseInt(card.dataset.idx);if(isNaN(touchDragIdx))return;touchStartX=e.touches[0].clientX;touchStartY=e.touches[0].clientY;touchMoved=false;},{passive:true});
 document.addEventListener("touchmove",e=>{if(touchDragIdx===null)return;const t=e.touches[0];const dx=Math.abs(t.clientX-touchStartX),dy=Math.abs(t.clientY-touchStartY);if(dx>10||dy>10){touchMoved=true;if(!touchClone){const card=document.querySelector(`#hand-cards .card[data-idx="${touchDragIdx}"]`);if(card){touchClone=card.cloneNode(true);touchClone.style.cssText=`position:fixed;opacity:.85;pointer-events:none;z-index:999;width:56px;height:68px;`;document.body.appendChild(touchClone);card.classList.add("dragging");}}if(touchClone){touchClone.style.left=(t.clientX-28)+"px";touchClone.style.top=(t.clientY-34)+"px";touchClone.style.display="none";}const el=document.elementFromPoint(t.clientX,t.clientY);if(touchClone)touchClone.style.display="";document.querySelectorAll("#hand-cards .card").forEach(c=>c.classList.remove("drag-over"));const target=el&&el.closest("#hand-cards .card");if(target&&parseInt(target.dataset.idx)!==touchDragIdx)target.classList.add("drag-over");}},{passive:true});
 document.addEventListener("touchend",e=>{if(touchDragIdx===null)return;const t=e.changedTouches[0];if(touchClone){touchClone.remove();touchClone=null;}document.querySelectorAll(".card").forEach(c=>c.classList.remove("dragging","drag-over"));if(touchMoved){const el=document.elementFromPoint(t.clientX,t.clientY);const target=el&&el.closest("#hand-cards .card");if(target){const ti=parseInt(target.dataset.idx);if(!isNaN(ti)&&ti!==touchDragIdx){const m=currentHand.splice(touchDragIdx,1)[0];currentHand.splice(ti,0,m);renderHand();}}}touchDragIdx=null;touchMoved=false;},{passive:true});
-function setPlayType(t){if(isCurrentPlayerAI())return;if(t==="first"&&boardWord.length){t="crossword";}if(t!=="first"&&!boardWord.length){toast("Play the first word before using that move");return;}recallWord();playType=t;crosswordPivotIdx=null;wrapPivotIdx=null;wrapAddedIndices=[];wordBefore=[];wordAfter=[];crossSeq=[];crosswordSide="before";extendCard=null;document.getElementById("word-tray").style.display="block";document.getElementById("main-actions").style.display="flex";document.getElementById("play-btn").textContent="Play word";const hint=document.getElementById("hand-hint");if(t==="crossword")hint.textContent=`Spell ${players[currentPlayerIdx].name}'s word · tap a table letter to cross through it`;else if(t==="extend-end")hint.textContent=`① Tap one card to add to the END · ② build ${players[currentPlayerIdx].name}'s perpendicular word`;else if(t==="extend-start")hint.textContent=`① Tap one card to add to the START · ② build ${players[currentPlayerIdx].name}'s perpendicular word`;else if(t==="prefix"){crosswordSide="before";hint.textContent="Add letters to the START of the table word";}else if(t==="suffix"){crosswordSide="after";hint.textContent="Add letters to the END of the table word";}else if(t==="both"){crosswordSide="before";hint.textContent=`Pick a side, then tap ${players[currentPlayerIdx].name}'s cards to wrap both ends`;}else if(t==="UNUSED")hint.textContent="ove, then press Play wrap + cross";else hint.textContent=`Tap a card to add it to ${players[currentPlayerIdx].name}'s word · drag to rearrange`;updatePlayTypeButtons();renderBoard();renderWordTray();}
+function setPlayType(t){if(isCurrentPlayerAI())return;if(t==="first"&&boardWord.length){t="crossword";}if(t!=="first"&&!boardWord.length){toast("Play the first word before using that move");return;}recallWord();playType=t;crosswordPivotIdx=null;wrapPivotIdx=null;wrapAddedIndices=[];wordBefore=[];wordAfter=[];crossSeq=[];crosswordSide="before";extendCard=null;document.getElementById("word-tray").style.display="block";document.getElementById("main-actions").style.display="grid";document.getElementById("play-btn").textContent="Play word";const hint=document.getElementById("hand-hint");if(t==="crossword")hint.textContent=`Spell ${players[currentPlayerIdx].name}'s word · tap a table letter to cross through it`;else if(t==="extend-end")hint.textContent=`① Tap one card to add to the END · ② build ${players[currentPlayerIdx].name}'s perpendicular word`;else if(t==="extend-start")hint.textContent=`① Tap one card to add to the START · ② build ${players[currentPlayerIdx].name}'s perpendicular word`;else if(t==="prefix"){crosswordSide="before";hint.textContent="Add letters to the START of the table word";}else if(t==="suffix"){crosswordSide="after";hint.textContent="Add letters to the END of the table word";}else if(t==="both"){crosswordSide="before";hint.textContent=`Pick a side, then tap ${players[currentPlayerIdx].name}'s cards to wrap both ends`;}else if(t==="UNUSED")hint.textContent="ove, then press Play wrap + cross";else hint.textContent=`Tap a card to add it to ${players[currentPlayerIdx].name}'s word · drag to rearrange`;updatePlayTypeButtons();renderBoard();renderWordTray();}
 function updatePlayTypeButtons(){document.querySelectorAll("#play-type-row .play-type-btn").forEach(btn=>{const t=btn.dataset.type;btn.classList.toggle("active",t===playType);btn.classList.toggle("disabled",t!=="first"&&!boardWord.length);});{const sec=document.getElementById("play-type-section");if(sec)sec.style.display=boardWord.length?"":"none";}if(!boardWord.length)playType="first";}
 function drawHand(deal){startTurnClock();aiRejectedWords.clear();aiHandCardsInPlay=[];const p=players[currentPlayerIdx],size=ROUND_SIZES[currentRound];currentHand=[];wordTray=[];wordBefore=[];wordAfter=[];crossSeq=[];extendCard=null;crosswordPivotIdx=null;wrapPivotIdx=null;wrapAddedIndices=[];Object.keys(wildAssignment).forEach(k=>{if(!boardCards.find(c=>c.id===k))delete wildAssignment[k];});for(let i=0;i<size;i++){if(p.deckIdx<p.deck.length)currentHand.push(p.deck[p.deckIdx++]);}checkVowel();renderBoard();renderHand(deal);renderWordTray();{const wi=document.getElementById("wrap-input");if(wi)wi.value="";}}
 function checkVowel(){const isFirst=currentRound===0&&currentPlayerIdx===0&&roundsPlayed.every(r=>r===0)&&!boardWord.length;const hasV=currentHand.some(c=>VOWELS.includes(c.letter)||c.isWild);const banner=document.getElementById("vowel-banner");if(!hasV&&isFirst){redealPending=true;banner.classList.add("visible");setTimeout(()=>{redealPending=false;banner.classList.remove("visible");const p=players[currentPlayerIdx];p.deckIdx=Math.max(0,p.deckIdx-ROUND_SIZES[currentRound]);const rem=p.deck.slice(p.deckIdx);shuffle(rem);p.deck=[...p.deck.slice(0,p.deckIdx),...rem];drawHand(true);},2000);}else banner.classList.remove("visible");}
@@ -1423,6 +1426,18 @@ renderWordTray=function(){
 function markScoreSign(){const el=document.getElementById("word-tray-score");if(el)el.classList.toggle("neg",el.textContent.trim().startsWith("−"));}
 const _renderWordTrayS=renderWordTray;renderWordTray=function(){_renderWordTrayS.apply(this,arguments);markScoreSign();};
 new MutationObserver(markScoreSign).observe(document.getElementById("word-tray-score"),{childList:true,characterData:true,subtree:true});
+</script>
+<script>
+// Player 1's AI on/off button
+function syncAI(){
+  const on=document.getElementById("ai-checkbox").checked,b=document.getElementById("ai-btn");
+  b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"🤖 AI ✓":"🤖 AI";
+  b.setAttribute("aria-label",on?"AI opponent on":"Make Player 1 an AI opponent");
+  document.getElementById("ai-level-row").style.display=on?"block":"none";
+}
+function toggleAI(){const c=document.getElementById("ai-checkbox");c.checked=!c.checked;syncAI();}
+document.getElementById("ai-checkbox").addEventListener("change",syncAI);
+window.addEventListener("pageshow",syncAI);syncAI();
 </script>
 </body>
 </html>
