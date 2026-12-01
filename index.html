@@ -442,6 +442,14 @@
   #main-actions #play-btn:hover{background:#63E58F;}
 
   .copyright{line-height:1.6;}
+
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  .player-setup{grid-template-columns:minmax(0,1fr);}
+  .player-row{min-width:0;}
+  .player-row input[type=text]{flex:1 1 0;width:0;min-width:0;}
+  .remove-btn{flex:0 0 auto;min-width:34px;min-height:34px;padding:0;display:inline-flex;align-items:center;justify-content:center;-webkit-appearance:none;appearance:none;color:#fff;background:rgba(255,100,100,.4);border-color:rgba(255,150,150,.6);}
+  #ai-level-select{min-width:0;}
+  @media (max-width: 480px){ .player-row{gap:9px;} }
 </style>
 </head>
 <body>
